@@ -35,6 +35,7 @@ autopulse_telemetry_engine/
 ├── apps/
 │   ├── ingestion-gateway/     # Gateway de ingestão (NestJS + Fastify: MQTT -> Kafka)
 │   ├── telemetry-processor/   # Workers Hot Path e Cold Path (NestJS: Kafka -> Redis/TimescaleDB)
+│   ├── fleet-simulator/       # Simulador de frota (Node.js Worker Threads + Fastify: MQTT)
 │   └── web-dashboard/         # Dashboard operacional em tempo real (React)
 ├── packages/
 │   └── shared/                # Contratos TypeScript e schemas Zod (@autopulse/shared)
