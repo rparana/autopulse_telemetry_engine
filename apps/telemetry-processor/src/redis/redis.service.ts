@@ -1,8 +1,10 @@
 import {
+  Inject,
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import {
   TELEMETRY_CHANNELS,
@@ -16,13 +18,21 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
   private readonly client: Redis;
 
-  constructor(clientOverride?: Redis) {
+  constructor(
+    @Optional() @Inject('REDIS_CLIENT_OVERRIDE') clientOverride?: Redis,
+  ) {
     this.client =
       clientOverride ??
       new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379', {
         maxRetriesPerRequest: 3,
         lazyConnect: true,
       });
+
+    if (!clientOverride) {
+      this.client.on('error', (err) => {
+        this.logger.warn(`Redis client error: ${err.message}`);
+      });
+    }
   }
 
   async onModuleInit(): Promise<void> {

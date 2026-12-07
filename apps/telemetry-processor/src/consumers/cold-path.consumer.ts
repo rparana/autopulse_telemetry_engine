@@ -1,8 +1,10 @@
 import {
+  Inject,
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import {
   TELEMETRY_CHANNELS,
@@ -35,7 +37,7 @@ export class ColdPathConsumerService implements OnModuleInit, OnModuleDestroy {
     private readonly postgresService: PostgresService,
     private readonly redisService: RedisService,
     private readonly metricsService: MetricsService,
-    consumerOverride?: Consumer,
+    @Optional() @Inject('COLD_PATH_CONSUMER_OVERRIDE') consumerOverride?: Consumer,
   ) {
     this.consumer =
       consumerOverride ??

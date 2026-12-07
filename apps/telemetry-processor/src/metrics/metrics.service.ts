@@ -1,8 +1,10 @@
 import {
+  Inject,
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { TELEMETRY_CHANNELS } from '@autopulse/shared';
 import type { Admin } from 'kafkajs';
@@ -37,7 +39,9 @@ export class MetricsService implements OnModuleInit, OnModuleDestroy {
   private totalColdPathFlushes = 0;
   private totalRejected = 0;
 
-  constructor(adminOverride?: Admin) {
+  constructor(
+    @Optional() @Inject('KAFKA_ADMIN_OVERRIDE') adminOverride?: Admin,
+  ) {
     this.admin = adminOverride ?? createKafkaClient('admin').admin();
   }
 

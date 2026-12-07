@@ -1,4 +1,10 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  Optional,
+} from '@nestjs/common';
 import type { TelemetryPayload } from '@autopulse/shared';
 import { Pool } from 'pg';
 
@@ -7,7 +13,9 @@ export class PostgresService implements OnModuleDestroy {
   private readonly logger = new Logger(PostgresService.name);
   private readonly pool: Pool;
 
-  constructor(poolOverride?: Pool) {
+  constructor(
+    @Optional() @Inject('PG_POOL_OVERRIDE') poolOverride?: Pool,
+  ) {
     this.pool =
       poolOverride ??
       new Pool({

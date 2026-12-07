@@ -1,8 +1,10 @@
 import {
+  Inject,
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { TELEMETRY_CHANNELS, type TelemetryPayload } from '@autopulse/shared';
 import {
@@ -25,7 +27,9 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
   private flushTimer: NodeJS.Timeout | null = null;
   private isFlushing = false;
 
-  constructor(producerOverride?: Producer) {
+  constructor(
+    @Optional() @Inject('KAFKA_PRODUCER_OVERRIDE') producerOverride?: Producer,
+  ) {
     if (producerOverride) {
       this.producer = producerOverride;
       return;

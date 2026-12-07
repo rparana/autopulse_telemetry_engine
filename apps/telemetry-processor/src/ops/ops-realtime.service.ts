@@ -76,6 +76,9 @@ export class OpsRealtimeService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit(): Promise<void> {
     this.subscriber = this.redisService.createSubscriber();
+    this.subscriber.on('error', (err) => {
+      this.logger.warn(`Redis subscriber error: ${err.message}`);
+    });
     if (this.subscriber.status === 'wait') {
       await this.subscriber.connect();
     }

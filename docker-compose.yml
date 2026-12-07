@@ -113,6 +113,123 @@ services:
       retries: 5
       start_period: 15s
 
+  ingestion-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+      args:
+        APP_NAME: "@autopulse/ingestion-gateway"
+        APP_DIR: "apps/ingestion-gateway"
+    container_name: autopulse-ingestion-gateway
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      MQTT_URL: mqtt://mosquitto:1883
+      KAFKA_BROKERS: kafka:9092
+      KAFKAJS_NO_PARTITIONER_WARNING: "1"
+    ports:
+      - "${PORT:-3001}:3001"
+    networks:
+      - edge_net
+      - backbone_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/metrics >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  telemetry-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+      args:
+        APP_NAME: "@autopulse/telemetry-processor"
+        APP_DIR: "apps/telemetry-processor"
+    container_name: autopulse-telemetry-processor
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    environment:
+      PROCESSOR_PORT: 3002
+      KAFKA_BROKERS: kafka:9092
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://${POSTGRES_USER:-autopulse}:${POSTGRES_PASSWORD:-autopulse_secret}@timescaledb:5432/${POSTGRES_DB:-autopulse_telemetry}
+      INGESTION_GATEWAY_URL: http://ingestion-gateway:3001
+    ports:
+      - "${PROCESSOR_PORT:-3002}:3002"
+    networks:
+      - backbone_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3002/health >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  fleet-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+      args:
+        APP_NAME: "@autopulse/fleet-simulator"
+        APP_DIR: "apps/fleet-simulator"
+    container_name: autopulse-fleet-simulator
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      ingestion-gateway:
+        condition: service_healthy
+    environment:
+      SIMULATOR_PORT: 3005
+      MQTT_URL: mqtt://mosquitto:1883
+      FLEET_SIZE: ${FLEET_SIZE:-500}
+      SIMULATOR_WORKERS: ${SIMULATOR_WORKERS:-4}
+    ports:
+      - "${SIMULATOR_PORT:-3005}:3005"
+    networks:
+      - edge_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3005/status >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ops-dashboard:
+    build:
+      context: .
+      dockerfile: apps/ops-dashboard/Dockerfile
+    container_name: autopulse-ops-dashboard
+    restart: unless-stopped
+    depends_on:
+      telemetry-processor:
+        condition: service_healthy
+      fleet-simulator:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    networks:
+      - edge_net
+      - backbone_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
 networks:
   edge_net:
     name: autopulse-edge
