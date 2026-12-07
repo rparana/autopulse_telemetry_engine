@@ -30,3 +30,6 @@ Estado temporário de simulação em que a frota virtual aumenta drasticamente s
 
 ## AccidentSimulation (Simulação de Acidente)
 Cenário sob demanda em que um **Vehicle** ativo sofre parada imediata e emite um **TelemetryEvent** com acionamento de airbag, ficando imobilizado em seguida.
+
+## RescueDispatch (Despacho de Resgate)
+Ação do operador na central de operações que confirma o atendimento de um **CriticalAlert** ativo, removendo-o da fila de emergências pendentes.

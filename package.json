@@ -15,6 +15,8 @@
     "build:simulator": "pnpm --filter @autopulse/fleet-simulator build",
     "test:simulator": "pnpm --filter @autopulse/fleet-simulator test",
     "start:simulator": "pnpm --filter @autopulse/fleet-simulator start",
+    "build:dashboard": "pnpm --filter @autopulse/ops-dashboard build",
+    "dev:dashboard": "pnpm --filter @autopulse/ops-dashboard dev",
     "typecheck": "pnpm -r typecheck",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",

@@ -6,6 +6,7 @@ import {
   type NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module.js';
+import { OpsRealtimeService } from './ops/ops-realtime.service.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -13,7 +14,11 @@ async function bootstrap(): Promise<void> {
     new FastifyAdapter(),
   );
 
+  app.enableCors({ origin: true });
   app.enableShutdownHooks();
+
+  const opsRealtime = app.get(OpsRealtimeService);
+  opsRealtime.attachToHttpServer(app.getHttpServer());
 
   const port = Number(process.env.PROCESSOR_PORT ?? process.env.PORT ?? 3002);
   await app.listen(port, '0.0.0.0');

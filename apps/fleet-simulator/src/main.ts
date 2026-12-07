@@ -1,3 +1,4 @@
+import cors from '@fastify/cors';
 import Fastify from 'fastify';
 import { SimulatorCoordinator } from './simulator-coordinator.js';
 
@@ -6,6 +7,7 @@ async function bootstrap(): Promise<void> {
   coordinator.start();
 
   const app = Fastify({ logger: true });
+  await app.register(cors, { origin: true });
 
   app.post('/simulate/accident', async (_request, reply) => {
     try {

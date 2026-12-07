@@ -82,6 +82,71 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  createSubscriber(): Redis {
+    return this.client.duplicate({ lazyConnect: true });
+  }
+
+  async getActiveAlerts(): Promise<CriticalAlert[]> {
+    const entries = await this.client.hgetall(
+      TELEMETRY_CHANNELS.REDIS_ACTIVE_ALERTS_KEY,
+    );
+    const alerts: CriticalAlert[] = [];
+    for (const raw of Object.values(entries)) {
+      try {
+        alerts.push(JSON.parse(raw) as CriticalAlert);
+      } catch {
+        // Ignore malformed entry
+      }
+    }
+    return alerts.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  }
+
+  async dispatchRescue(vin: string): Promise<boolean> {
+    const removed = await this.client.hdel(
+      TELEMETRY_CHANNELS.REDIS_ACTIVE_ALERTS_KEY,
+      vin,
+    );
+    return removed > 0;
+  }
+
+  async getDigitalTwins(limit = 500): Promise<VehicleDigitalTwin[]> {
+    const keys: string[] = [];
+    let cursor = '0';
+    do {
+      const [nextCursor, batch] = await this.client.scan(
+        cursor,
+        'MATCH',
+        `${TELEMETRY_CHANNELS.REDIS_TWIN_PREFIX}*`,
+        'COUNT',
+        200,
+      );
+      cursor = nextCursor;
+      for (const key of batch) {
+        keys.push(key);
+        if (keys.length >= limit) {
+          break;
+        }
+      }
+    } while (cursor !== '0' && keys.length < limit);
+
+    if (keys.length === 0) {
+      return [];
+    }
+
+    const values = await this.client.mget(keys);
+    const twins: VehicleDigitalTwin[] = [];
+    for (const raw of values) {
+      if (!raw) continue;
+      try {
+        twins.push(JSON.parse(raw) as VehicleDigitalTwin);
+      } catch {
+        // Ignore malformed entry
+      }
+    }
+
+    return twins.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
   async onModuleDestroy(): Promise<void> {
     await this.client.quit();
     this.logger.log('Redis client disconnected cleanly');
