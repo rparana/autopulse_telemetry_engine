@@ -17,6 +17,7 @@ export interface GpsCoordinates {
  * Raw vehicle telemetry payload published over MQTT and streamed through Kafka.
  */
 export const TelemetryPayloadSchema = z.object({
+  eventId: z.string().uuid('eventId must be a valid UUID v4'),
   vin: z
     .string()
     .trim()
@@ -34,6 +35,7 @@ export const TelemetryPayloadSchema = z.object({
 });
 
 export interface TelemetryPayload {
+  eventId: string;
   vin: string;
   timestamp: string | number;
   speed: number;
@@ -71,8 +73,8 @@ export type TelemetryAlert = z.infer<typeof TelemetryAlertSchema>;
  */
 export const TELEMETRY_CHANNELS = {
   MQTT_INGESTION_TOPIC: 'vehicles/+/telemetry',
-  KAFKA_RAW_TOPIC: 'telemetry.raw',
-  KAFKA_DLQ_TOPIC: 'telemetry.dlq',
+  KAFKA_RAW_TOPIC: 'vehicle-telemetry-raw',
+  KAFKA_DLQ_TOPIC: 'vehicle-telemetry-dlq',
   REDIS_TWIN_PREFIX: 'vehicle:twin:',
   REDIS_ALERTS_CHANNEL: 'telemetry:alerts',
 } as const;

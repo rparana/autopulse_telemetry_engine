@@ -7,6 +7,7 @@ import {
 
 describe('TelemetryPayloadSchema', () => {
   const validPayload = {
+    eventId: '550e8400-e29b-41d4-a716-446655440000',
     vin: '1HGCM82633A004352',
     timestamp: '2026-12-07T11:26:09Z',
     speed: 112.5,

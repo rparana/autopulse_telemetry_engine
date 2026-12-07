@@ -6,6 +6,9 @@
   "scripts": {
     "build:shared": "pnpm --filter @autopulse/shared build",
     "test:shared": "pnpm --filter @autopulse/shared test",
+    "build:gateway": "pnpm --filter @autopulse/ingestion-gateway build",
+    "test:gateway": "pnpm --filter @autopulse/ingestion-gateway test",
+    "start:gateway": "pnpm --filter @autopulse/ingestion-gateway start",
     "typecheck": "pnpm -r typecheck",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
@@ -17,5 +20,10 @@
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=9.0.0"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "@nestjs/core"
+    ]
   }
 }
