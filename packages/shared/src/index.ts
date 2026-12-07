@@ -1,11 +1,11 @@
 export {
   GpsCoordinatesSchema,
   TelemetryPayloadSchema,
-  TelemetryAlertSchema,
+  CriticalAlertSchema,
   TELEMETRY_CHANNELS,
   parseTelemetryPayload,
   type GpsCoordinates,
   type TelemetryPayload,
   type VehicleDigitalTwin,
-  type TelemetryAlert,
+  type CriticalAlert,
 } from './telemetry.schema.js';

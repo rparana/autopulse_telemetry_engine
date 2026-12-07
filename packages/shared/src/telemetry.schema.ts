@@ -55,28 +55,34 @@ export interface VehicleDigitalTwin extends TelemetryPayload {
 }
 
 /**
- * Real-time alert emitted via Redis Pub/Sub when critical thresholds are breached.
+ * Real-time critical alert emitted via Redis Pub/Sub and stored in active emergencies hash.
  */
-export const TelemetryAlertSchema = z.object({
+export const CriticalAlertSchema = z.object({
+  eventId: z.string().uuid(),
   vin: z.string().trim().length(17),
-  type: z.enum(['AIRBAG_DEPLOYED', 'ENGINE_OVERHEAT', 'LOW_FUEL', 'OVERSPEED']),
-  severity: z.enum(['WARNING', 'CRITICAL']),
+  type: z.enum(['AIRBAG_DEPLOYED', 'ENGINE_OVERHEAT']),
+  severity: z.literal('CRITICAL'),
+  status: z.enum(['ACTIVE', 'RESOLVED']).default('ACTIVE'),
   message: z.string().min(1),
   timestamp: z.string().datetime({ offset: true }),
   payload: TelemetryPayloadSchema,
 });
 
-export type TelemetryAlert = z.infer<typeof TelemetryAlertSchema>;
+export type CriticalAlert = z.infer<typeof CriticalAlertSchema>;
 
 /**
- * Shared messaging topics, Kafka topics, and Redis key/channel conventions.
+ * Shared messaging topics, Kafka topics, consumer groups, and Redis key/channel conventions.
  */
 export const TELEMETRY_CHANNELS = {
   MQTT_INGESTION_TOPIC: 'vehicles/+/telemetry',
   KAFKA_RAW_TOPIC: 'vehicle-telemetry-raw',
   KAFKA_DLQ_TOPIC: 'vehicle-telemetry-dlq',
-  REDIS_TWIN_PREFIX: 'vehicle:twin:',
-  REDIS_ALERTS_CHANNEL: 'telemetry:alerts',
+  KAFKA_HOT_PATH_GROUP: 'emergency-hot-path-group',
+  KAFKA_COLD_PATH_GROUP: 'storage-cold-path-group',
+  REDIS_TWIN_PREFIX: 'digital-twin:',
+  REDIS_IDEMPOTENCY_PREFIX: 'idempotency:',
+  REDIS_ALERTS_CHANNEL: 'alerts:critical',
+  REDIS_ACTIVE_ALERTS_KEY: 'alerts:active',
 } as const;
 
 /**

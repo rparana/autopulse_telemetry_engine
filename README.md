@@ -34,7 +34,7 @@ O **AutoPulse Telemetry Engine** demonstra a transição de um modelo síncrono 
 autopulse_telemetry_engine/
 ├── apps/
 │   ├── ingestion-gateway/     # Gateway de ingestão (NestJS + Fastify: MQTT -> Kafka)
-│   ├── processor-service/     # Workers Hot Path e Cold Path (NestJS: Kafka -> Redis/TimescaleDB)
+│   ├── telemetry-processor/   # Workers Hot Path e Cold Path (NestJS: Kafka -> Redis/TimescaleDB)
 │   └── web-dashboard/         # Dashboard operacional em tempo real (React)
 ├── packages/
 │   └── shared/                # Contratos TypeScript e schemas Zod (@autopulse/shared)
