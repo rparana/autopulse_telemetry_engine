@@ -1,0 +1,21 @@
+{
+  "name": "autopulse-telemetry-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AutoPulse Telemetry Engine - High-scale vehicle telemetry ingestion and processing PoC",
+  "scripts": {
+    "build:shared": "pnpm --filter @autopulse/shared build",
+    "test:shared": "pnpm --filter @autopulse/shared test",
+    "typecheck": "pnpm -r typecheck",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
